@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Squad Elite</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --yellow:#C8FF00;
+  --dark:#0a0a0a;
+  --card:#111;
+  --card2:#1a1a1a;
+  --red:#e63030;
+  --blue:#3a7bd5;
+  --border:#252525;
+  --muted:#777;
+}
+html,body{height:100%;background:var(--dark);color:#fff;font-family:'Barlow',sans-serif;overflow:hidden}
+#app{max-width:430px;margin:0 auto;height:100vh;position:relative;overflow:hidden}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;width:100%;position:absolute;top:0;left:0}
+.screen.active{display:flex}
+
+/* ========== HOME ========== */
+#screen-home{align-items:center;justify-content:flex-end}
+.home-field{
+  position:absolute;inset:0;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px),
+    repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px),
+    radial-gradient(ellipse at 50% 35%,#0d3b0d 0%,#061206 50%,#030803 100%)
+}
+.home-field::before{
+  content:'';position:absolute;left:50%;top:18%;transform:translateX(-50%);
+  width:150px;height:150px;border:2px solid rgba(255,255,255,.06);border-radius:50%
+}
+.home-bg{
+  position:absolute;inset:0;z-index:1;
+  background:radial-gradient(ellipse at 50% 30%,rgba(200,255,0,.07) 0%,transparent 60%),
+    linear-gradient(to bottom,rgba(0,0,0,.1) 0%,rgba(0,0,0,.65) 55%,#0a0a0a 100%)
+}
+.home-content{position:relative;z-index:2;width:100%;padding:0 24px 100px;text-align:center}
+.home-logo{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:4px;color:var(--yellow);margin-bottom:44px;display:flex;align-items:center;justify-content:center;gap:8px}
+.logo-dot{width:7px;height:7px;background:var(--yellow);border-radius:50%}
+.home-season{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--yellow);margin-bottom:10px}
+.home-title{font-family:'Bebas Neue',cursive;font-size:clamp(44px,13vw,60px);line-height:.93;margin-bottom:18px}
+.home-title span{color:var(--yellow)}
+.home-desc{font-size:13px;color:#999;line-height:1.65;margin-bottom:34px}
+.btn-primary{width:100%;padding:18px;background:var(--yellow);color:#000;font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:2px;border:none;cursor:pointer;border-radius:4px;transition:opacity .15s}
+.btn-primary:active{opacity:.85}
+.btn-secondary{width:100%;padding:15px;background:transparent;color:#aaa;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;border:none;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.home-nav{position:absolute;bottom:0;left:0;right:0;z-index:2;background:#0f0f0f;border-top:1px solid var(--border);display:flex}
+.nav-item{flex:1;padding:11px 8px 10px;text-align:center;font-size:9px;letter-spacing:1px;color:var(--muted);cursor:pointer;font-family:'Barlow Condensed',sans-serif}
+.nav-item.active{color:var(--yellow)}
+.nav-icon{font-size:17px;margin-bottom:3px}
+
+/* ========== MODE SELECT ========== */
+#screen-mode{background:var(--dark);align-items:center;justify-content:flex-start;overflow-y:auto}
+.mode-bg{position:absolute;inset:0;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.008) 40px,rgba(255,255,255,.008) 41px),
+    repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.008) 40px,rgba(255,255,255,.008) 41px),
+    radial-gradient(ellipse at 50% 0%,#0d2a0d 0%,#040a04 60%,#030803 100%)
+}
+.mode-content{position:relative;z-index:1;width:100%;padding:44px 24px 40px;display:flex;flex-direction:column;align-items:center}
+.mode-back{align-self:flex-start;display:flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);cursor:pointer;margin-bottom:32px;border:none;background:transparent;padding:0}
+.mode-back:active{opacity:.6}
+.mode-header-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:4px;color:var(--yellow);margin-bottom:8px}
+.mode-header-title{font-family:'Bebas Neue',cursive;font-size:clamp(32px,10vw,44px);line-height:.95;text-align:center;margin-bottom:6px}
+.mode-header-sub{font-size:12px;color:#666;margin-bottom:36px;text-align:center;letter-spacing:.3px}
+.mode-card{
+  width:100%;border-radius:12px;border:2px solid var(--border);
+  background:var(--card);cursor:pointer;
+  padding:24px 22px;margin-bottom:14px;
+  display:flex;flex-direction:column;align-items:flex-start;
+  position:relative;overflow:hidden;
+  transition:border-color .2s,box-shadow .2s,transform .15s
+}
+.mode-card:active{transform:scale(.98)}
+.mode-card.mode-11{border-color:rgba(200,255,0,.2)}
+.mode-card.mode-11:hover{border-color:var(--yellow);box-shadow:0 0 24px rgba(200,255,0,.12)}
+.mode-card.mode-7{border-color:rgba(58,123,213,.2)}
+.mode-card.mode-7:hover{border-color:var(--blue);box-shadow:0 0 24px rgba(58,123,213,.12)}
+.mode-card-glow{position:absolute;top:0;right:0;width:120px;height:120px;border-radius:50%;opacity:.06;filter:blur(40px);pointer-events:none}
+.mode-11 .mode-card-glow{background:var(--yellow)}
+.mode-7 .mode-card-glow{background:var(--blue)}
+.mode-tag{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:3px;padding:3px 8px;border-radius:2px;margin-bottom:12px;font-weight:700}
+.mode-11 .mode-tag{background:rgba(200,255,0,.12);color:var(--yellow);border:1px solid rgba(200,255,0,.2)}
+.mode-7 .mode-tag{background:rgba(58,123,213,.12);color:var(--blue);border:1px solid rgba(58,123,213,.2)}
+.mode-vs{font-family:'Bebas Neue',cursive;font-size:52px;line-height:1;margin-bottom:6px;letter-spacing:-1px}
+.mode-11 .mode-vs{color:var(--yellow)}
+.mode-7 .mode-vs{color:var(--blue)}
+.mode-title{font-family:'Bebas Neue',cursive;font-size:17px;letter-spacing:1px;margin-bottom:10px;color:#fff}
+.mode-desc{font-size:11px;color:#666;line-height:1.65;margin-bottom:16px;font-family:'Barlow Condensed',sans-serif}
+.mode-stats{display:flex;gap:16px}
+.mode-stat{display:flex;flex-direction:column}
+.mode-stat-val{font-family:'Bebas Neue',cursive;font-size:18px;color:#fff}
+.mode-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:8px;letter-spacing:2px;color:var(--muted)}
+.mode-arrow{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--muted);opacity:.5}
+
+/* ========== HANDOFF ========== */
+#screen-handoff{background:var(--dark);align-items:center;justify-content:center;text-align:center;padding:32px}
+.handoff-icon{font-size:70px;margin-bottom:20px}
+.handoff-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:10px}
+.handoff-team{font-family:'Bebas Neue',cursive;font-size:52px;margin-bottom:8px}
+.handoff-team.red{color:var(--red)}
+.handoff-team.blue{color:var(--blue)}
+.handoff-sub{font-size:14px;color:#aaa;line-height:1.7;margin-bottom:10px}
+.handoff-criterion{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin:20px 0 32px;text-align:left}
+.handoff-criterion-label{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;color:var(--yellow);margin-bottom:5px}
+.handoff-criterion-text{font-family:'Bebas Neue',cursive;font-size:20px;color:#fff;letter-spacing:.5px;line-height:1.2}
+.handoff-btn{width:100%;padding:18px;background:var(--yellow);color:#000;font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:2px;border:none;cursor:pointer;border-radius:4px}
+.handoff-btn:active{opacity:.85}
+.handoff-progress{font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--muted);margin-bottom:20px;letter-spacing:1px}
+
+/* ========== BUILDER ========== */
+#screen-builder{background:var(--dark)}
+.builder-header{background:#0f0f0f;padding:12px 16px 0;border-bottom:1px solid var(--border);flex-shrink:0}
+.builder-top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.builder-logo{font-family:'Bebas Neue',cursive;font-size:17px;color:var(--yellow);display:flex;align-items:center;gap:6px}
+.header-icons{display:flex;gap:10px;font-size:17px;color:var(--muted)}
+.header-icons span{cursor:pointer;transition:opacity .15s}
+.header-icons span:active{opacity:.5}
+.teams-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.team-badge{flex:1;padding:9px 11px;border-radius:4px;border:2px solid transparent;font-family:'Bebas Neue',cursive}
+.team-badge.red{background:rgba(230,48,48,.1);border-color:rgba(230,48,48,.3)}
+.team-badge.blue{background:rgba(58,123,213,.1);border-color:rgba(58,123,213,.25)}
+.team-badge.active-team.red{border-color:var(--red);box-shadow:0 0 14px rgba(230,48,48,.3)}
+.team-badge.active-team.blue{border-color:var(--blue);box-shadow:0 0 14px rgba(58,123,213,.3)}
+.team-label{font-size:8px;letter-spacing:2px;color:var(--muted);margin-bottom:1px;font-family:'Barlow Condensed',sans-serif}
+.team-name-txt{font-size:17px;color:#fff}
+.team-count{font-size:10px;font-family:'Barlow Condensed',sans-serif;color:var(--muted);margin-top:1px}
+.vs-badge{background:var(--card2);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;flex-shrink:0}
+.criterion-box{background:#161616;border:1px solid #222;border-radius:6px;padding:9px 13px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.criterion-label{font-size:8px;letter-spacing:2px;color:var(--yellow);font-family:'Barlow Condensed',sans-serif;margin-bottom:2px}
+.criterion-text{font-family:'Bebas Neue',cursive;font-size:14px;color:#fff;letter-spacing:.5px;line-height:1.2}
+.criterion-icon{font-size:20px;opacity:.5;flex-shrink:0}
+.mode-chip{display:inline-flex;align-items:center;gap:4px;font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:2px;font-weight:700;padding:2px 7px;border-radius:2px}
+.mode-chip.chip-11{background:rgba(200,255,0,.1);color:var(--yellow);border:1px solid rgba(200,255,0,.25)}
+.mode-chip.chip-7{background:rgba(58,123,213,.1);color:var(--blue);border:1px solid rgba(58,123,213,.25)}
+
+/* FIELD */
+.field-area{flex:1;position:relative;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 50% 60%,#0d3b0d 0%,#061206 50%,#030803 100%)}
+.field-lines{position:absolute;inset:0;background:linear-gradient(transparent 49.5%,rgba(255,255,255,.05) 49.5%,rgba(255,255,255,.05) 50.5%,transparent 50.5%)}
+.field-lines::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border:1px solid rgba(255,255,255,.05);border-radius:50%}
+.formation{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:10px 6px}
+.formation-row{display:flex;justify-content:center;gap:6px}
+.pos-slot{width:62px;height:56px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.12);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;backdrop-filter:blur(2px);transition:border-color .2s,background .2s}
+.pos-slot.filled-red{border-color:var(--red);background:rgba(230,48,48,.18)}
+.pos-slot.filled-blue{border-color:var(--blue);background:rgba(58,123,213,.18)}
+.pos-label{font-family:'Bebas Neue',cursive;font-size:11px;color:rgba(255,255,255,.4)}
+.pos-player{font-size:9px;color:#fff;text-align:center;padding:1px 3px;line-height:1.25;font-family:'Barlow Condensed',sans-serif;font-weight:700;max-width:58px;overflow:hidden;word-break:break-word}
+.pos-team-dot{width:5px;height:5px;border-radius:50%;position:absolute;top:3px;right:3px}
+.pos-team-dot.red{background:var(--red)}
+.pos-team-dot.blue{background:var(--blue)}
+
+/* BOTTOM */
+.builder-bottom{background:#0f0f0f;padding:10px 16px 14px;border-top:1px solid var(--border);flex-shrink:0}
+.progress-wrap{margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.progress-bar{flex:1;height:3px;background:var(--border);border-radius:2px}
+.progress-fill{height:100%;background:var(--yellow);border-radius:2px;transition:width .35s}
+.progress-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;color:var(--muted);white-space:nowrap}
+.turn-indicator{display:flex;align-items:center;gap:7px;margin-bottom:10px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:2px;color:var(--muted)}
+.turn-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.turn-dot.red{background:var(--red);box-shadow:0 0 7px var(--red)}
+.turn-dot.blue{background:var(--blue);box-shadow:0 0 7px var(--blue)}
+.input-row{display:flex;gap:8px;align-items:stretch}
+.player-input{flex:1;background:#1e1e1e;border:1.5px solid #333;color:#fff;padding:15px 16px;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:600;border-radius:6px;outline:none;letter-spacing:.3px}
+.player-input::placeholder{color:#4a4a4a;font-weight:400}
+.player-input:focus{border-color:var(--yellow);background:#222}
+.add-btn{background:var(--yellow);color:#000;border:none;padding:0 22px;font-family:'Bebas Neue',cursive;font-size:21px;letter-spacing:1px;border-radius:6px;cursor:pointer;flex-shrink:0}
+.add-btn:active{opacity:.85}
+
+/* SLOT MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;display:none;align-items:flex-end;max-width:430px;left:50%;transform:translateX(-50%);width:100%}
+.modal-overlay.open{display:flex}
+.modal-sheet{width:100%;background:#131313;border-radius:14px 14px 0 0;padding:18px 16px 22px;border-top:1px solid #2a2a2a;max-height:80vh;overflow-y:auto}
+.modal-handle{width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 14px}
+.modal-title{font-family:'Bebas Neue',cursive;font-size:18px;margin-bottom:3px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.slot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.slot-option{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:11px 12px;cursor:pointer;display:flex;align-items:center;gap:9px;transition:border-color .15s}
+.slot-option:active{border-color:var(--yellow);background:rgba(200,255,0,.05)}
+.slot-option.taken{opacity:.25;pointer-events:none}
+.slot-pos{font-family:'Bebas Neue',cursive;font-size:14px;color:var(--yellow);width:26px;flex-shrink:0}
+.slot-name{font-size:12px;font-weight:600;color:#fff}
+.slot-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.modal-cancel{width:100%;padding:13px;background:#1a1a1a;border:1px solid #2a2a2a;color:var(--muted);border-radius:4px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1px;margin-top:9px}
+
+/* ========== SETTINGS MODAL ========== */
+#settings-modal .modal-sheet{padding-bottom:28px}
+.settings-section{margin-bottom:20px}
+.settings-section-title{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:3px;color:var(--yellow);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.track-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:8px 12px}
+.track-name-display{flex:1;font-family:'Bebas Neue',cursive;font-size:16px;color:#fff;text-align:center}
+.track-nav-btn{width:28px;height:28px;background:#222;border:1px solid #333;border-radius:4px;color:var(--yellow);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.track-nav-btn:active{opacity:.6}
+.vol-row{display:flex;align-items:center;gap:10px}
+.vol-icon{font-size:16px;flex-shrink:0}
+.vol-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--border);outline:none;cursor:pointer}
+.vol-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--yellow);cursor:pointer;box-shadow:0 0 0 2px rgba(200,255,0,.3)}
+.vol-slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--yellow);cursor:pointer;border:none}
+.vol-value{font-family:'Bebas Neue',cursive;font-size:14px;color:var(--muted);width:28px;text-align:right}
+.settings-divider{height:1px;background:var(--border);margin:18px 0}
+
+/* HOW TO PLAY */
+.howto-steps{display:flex;flex-direction:column;gap:10px}
+.howto-step{display:flex;align-items:flex-start;gap:10px;background:#161616;border-radius:6px;padding:10px 12px}
+.howto-num{font-family:'Bebas Neue',cursive;font-size:18px;color:var(--yellow);flex-shrink:0;line-height:1;margin-top:1px}
+.howto-text{font-size:11px;color:#bbb;line-height:1.6;font-family:'Barlow Condensed',sans-serif}
+.howto-text b{color:#fff;font-weight:700}
+
+/* ========== COMPARE ========== */
+#screen-compare{background:var(--dark)}
+.compare-header{background:#0f0f0f;padding:13px 16px 11px;border-bottom:1px solid var(--border);flex-shrink:0}
+.compare-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.compare-title{font-family:'Bebas Neue',cursive;font-size:19px;letter-spacing:2px}
+.score-badge{font-family:'Bebas Neue',cursive;font-size:22px;color:var(--yellow);letter-spacing:4px}
+.compare-teams-row{display:flex;align-items:center;gap:12px}
+.compare-team-score{font-size:28px;font-weight:900;line-height:1}
+.compare-team-score.red{color:var(--red)}
+.compare-team-score.blue{color:var(--blue)}
+.compare-team-name{font-family:'Bebas Neue',cursive;font-size:12px;letter-spacing:1px}
+.compare-bar-wrap{flex:1}
+.compare-bar{height:4px;background:var(--border);border-radius:2px;position:relative;margin-bottom:5px}
+.compare-bar-fill-red{position:absolute;left:0;top:0;height:100%;background:var(--red);border-radius:2px;transition:width .4s}
+.compare-bar-fill-blue{position:absolute;right:0;top:0;height:100%;background:var(--blue);border-radius:2px;transition:width .4s}
+.voted-count{text-align:center;font-size:10px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;letter-spacing:1px}
+.compare-list{flex:1;overflow-y:auto}
+.compare-row{padding:12px 16px;border-bottom:1px solid #1a1a1a;display:grid;grid-template-columns:1fr 52px 1fr;align-items:center;gap:6px}
+.compare-row.voted-red{background:rgba(230,48,48,.05)}
+.compare-row.voted-blue{background:rgba(58,123,213,.05)}
+.compare-player{}
+.compare-player.right{text-align:right}
+.cp-pos{font-family:'Bebas Neue',cursive;font-size:10px;color:var(--yellow)}
+.cp-name{font-size:14px;font-weight:700;margin-top:1px;line-height:1.2}
+.cp-crit{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.3}
+.vote-controls{display:flex;align-items:center;justify-content:center;gap:5px}
+.vote-btn{width:24px;height:24px;border-radius:50%;border:1.5px solid #333;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;background:#1a1a1a;color:var(--muted);transition:all .15s}
+.vote-btn:active{transform:scale(.88)}
+.vote-btn.cr{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 2px rgba(230,48,48,.35)}
+.vote-btn.cb{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 2px rgba(58,123,213,.35)}
+.compare-bottom{background:#0f0f0f;padding:12px 16px;border-top:1px solid var(--border);flex-shrink:0}
+.announce-btn{width:100%;background:var(--yellow);color:#000;border:none;padding:16px;font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:2px;border-radius:4px;cursor:pointer}
+.announce-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* ========== RESULT ========== */
+#screen-result{overflow-y:auto}
+.result-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(200,255,0,.05) 0%,transparent 70%)}
+.result-content{position:relative;z-index:1;padding:28px 20px;width:100%}
+.result-trophy{font-size:72px;text-align:center;margin-bottom:12px}
+.result-label{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:4px;color:var(--yellow);text-align:center;margin-bottom:6px}
+.result-winner{font-family:'Bebas Neue',cursive;font-size:46px;text-align:center;margin-bottom:4px}
+.result-winner.red{color:var(--red)}
+.result-winner.blue{color:var(--blue)}
+.result-score{font-family:'Bebas Neue',cursive;font-size:34px;color:#fff;letter-spacing:6px;text-align:center;margin-bottom:24px}
+.result-detail{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:14px}
+.result-detail-title{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+.result-pos-row{display:grid;grid-template-columns:26px 1fr 18px 1fr;align-items:center;gap:4px;padding:5px 0;border-bottom:1px solid #1a1a1a;font-size:11px}
+.result-pos-row:last-child{border-bottom:none}
+.r-pos{font-family:'Bebas Neue',cursive;font-size:10px;color:var(--yellow)}
+.r-name{color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-name.win{color:#fff;font-weight:700}
+.r-icon{text-align:center;font-size:12px}
+.play-again-btn{width:100%;background:var(--yellow);color:#000;border:none;padding:17px;font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:2px;border-radius:4px;cursor:pointer;margin-bottom:10px}
+.home-btn{width:100%;background:transparent;color:var(--muted);border:1px solid var(--border);padding:14px;font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:2px;border-radius:4px;cursor:pointer;transition:border-color .2s,color .2s}
+.home-btn:hover{border-color:#555;color:#ccc}
+.home-btn:active{opacity:.7}
+.draw-msg{font-family:'Bebas Neue',cursive;font-size:38px;color:var(--yellow);text-align:center;margin-bottom:6px}
+.bonus-badge{display:inline-block;background:var(--yellow);color:#000;font-size:8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;padding:2px 5px;border-radius:2px;margin-left:5px;vertical-align:middle}
+
+/* MUSIC BAR */
+.music-bar{display:flex;align-items:center;gap:8px;background:#161616;border-top:1px solid #1e1e1e;padding:6px 16px;flex-shrink:0}
+.music-bar-icon{font-size:13px;animation:spin 3s linear infinite}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.music-bar-name{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:1px;color:var(--muted);flex:1}
+.music-bar-skip{font-size:12px;cursor:pointer;color:var(--muted);padding:2px 4px}
+.music-bar-skip:active{opacity:.5}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1e1e;border:1px solid var(--border);color:#fff;padding:10px 18px;font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:.5px;border-radius:6px;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="home-field"></div>
+  <div class="home-bg"></div>
+  <div class="home-content">
+    <div class="home-logo"><span class="logo-dot"></span>SQUAD ELITE<span class="logo-dot"></span></div>
+    <div class="home-season">SEZON 2025/26</div>
+    <div class="home-title">KENDİ <span>EFSANE</span><br>KADRONU KUR</div>
+    <div class="home-desc">Dünyanın en iyi oyuncularıyla yenilmez bir<br>takım oluştur ve sahaya hükmet.</div>
+    <button class="btn-primary" onclick="goToModeSelect()">KADRO KURMAYA BAŞLA</button>
+    <button class="btn-secondary">⚽ LİGLERE KATIL</button>
+  </div>
+  <div class="home-nav">
+    <div class="nav-item active"><div class="nav-icon">🏅</div>MY SQUAD</div>
+    <div class="nav-item"><div class="nav-icon">🏆</div>LEAGUES</div>
+    <div class="nav-item"><div class="nav-icon">👤</div>PROFILE</div>
+  </div>
+</div>
+
+<!-- MODE SELECT -->
+<div id="screen-mode" class="screen">
+  <div class="mode-bg"></div>
+  <div class="mode-content">
+    <button class="mode-back" onclick="goHome()">← GERİ DÖN</button>
+    <div class="mode-header-label">⚡ OYUN MODU SEÇ</div>
+    <div class="mode-header-title">NASIL<br><span style="color:var(--yellow)">OYNAYACAKSIN?</span></div>
+    <div class="mode-header-sub">Bir mod seç ve rakibinle rekabete gir</div>
+    <div class="mode-card mode-11" onclick="selectMode(11)">
+      <div class="mode-card-glow"></div>
+      <div class="mode-tag">KLASİK MOD</div>
+      <div class="mode-vs">11 VS 11</div>
+      <div class="mode-title">TAM SAHADA KAPIŞMA</div>
+      <div class="mode-desc">Tam bir 11 kişilik kadro kur. 4-4-2 formasyonuyla<br>rakibini mevki mevki geç.</div>
+      <div class="mode-stats">
+        <div class="mode-stat"><span class="mode-stat-val">22</span><span class="mode-stat-lbl">OYUNCU</span></div>
+        <div class="mode-stat"><span class="mode-stat-val">6+</span><span class="mode-stat-lbl">OY KAZANMAK İÇİN</span></div>
+        <div class="mode-stat"><span class="mode-stat-val">4-4-2</span><span class="mode-stat-lbl">FORMASYON</span></div>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+    <div class="mode-card mode-7" onclick="selectMode(7)">
+      <div class="mode-card-glow"></div>
+      <div class="mode-tag">HIZLI MOD</div>
+      <div class="mode-vs" style="color:var(--blue)">7 VS 7</div>
+      <div class="mode-title">KÜÇÜK SAHADA SÜRAT</div>
+      <div class="mode-desc">Daha hızlı, daha yoğun! 7 kişilik kadroyla<br>rakibini alt et.</div>
+      <div class="mode-stats">
+        <div class="mode-stat"><span class="mode-stat-val">14</span><span class="mode-stat-lbl">OYUNCU</span></div>
+        <div class="mode-stat"><span class="mode-stat-val" style="color:var(--blue)">4+</span><span class="mode-stat-lbl">OY KAZANMAK İÇİN</span></div>
+        <div class="mode-stat"><span class="mode-stat-val">2-2-2</span><span class="mode-stat-lbl">FORMASYON</span></div>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- HANDOFF -->
+<div id="screen-handoff" class="screen">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center">
+    <div class="handoff-icon" id="handoff-icon">📱</div>
+    <div class="handoff-label">SIRA DEĞİŞİYOR</div>
+    <div class="handoff-team" id="handoff-team">MAVİ TAKIM</div>
+    <div class="handoff-sub" id="handoff-sub">Telefonu mavi oyuncuya ver.<br>Kriteri gör ve kadronuza ekle!</div>
+    <div class="handoff-criterion">
+      <div class="handoff-criterion-label">🎯 YENİ KRİTER</div>
+      <div class="handoff-criterion-text" id="handoff-crit-text">—</div>
+    </div>
+    <div class="handoff-progress" id="handoff-progress">0 / 14 OYUNCU EKLENDİ</div>
+    <button class="handoff-btn" onclick="proceedFromHandoff()">HAZIR, BAŞLA! ⚽</button>
+  </div>
+</div>
+
+<!-- BUILDER -->
+<div id="screen-builder" class="screen">
+  <div class="builder-header">
+    <div class="builder-top-row">
+      <div class="builder-logo">⚽ SQUAD ELITE</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="mode-chip" id="mode-chip">11 VS 11</div>
+        <div class="header-icons">
+          <span onclick="openSettings()" title="Ayarlar">⚙️</span>
+          <span onclick="openSettings()" title="Bilgi">ℹ️</span>
+        </div>
+      </div>
+    </div>
+    <div class="teams-row">
+      <div class="team-badge red" id="badge-red">
+        <div class="team-label">KIRMIZI TAKIM</div>
+        <div class="team-name-txt">PLAYER 1</div>
+        <div class="team-count" id="count-red">0 / 11</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="team-badge blue" id="badge-blue">
+        <div class="team-label">MAVİ TAKIM</div>
+        <div class="team-name-txt">PLAYER 2</div>
+        <div class="team-count" id="count-blue">0 / 11</div>
+      </div>
+    </div>
+    <div class="criterion-box">
+      <span class="criterion-icon">🎯</span>
+      <div style="flex:1">
+        <div class="criterion-label">AKTİF KRİTER</div>
+        <div class="criterion-text" id="criterion-display">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="field-area">
+    <div class="field-lines"></div>
+    <div class="formation" id="formation-grid"></div>
+  </div>
+  <!-- mini music bar -->
+  <div class="music-bar">
+    <span class="music-bar-icon">🎵</span>
+    <span class="music-bar-name" id="music-bar-name">Müzik yükleniyor...</span>
+    <span class="music-bar-skip" onclick="AE.nextTrack()" title="Sonraki parça">⏭</span>
+  </div>
+  <div class="builder-bottom">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="progress-label" id="progress-label">0 / 22</div>
+    </div>
+    <div class="turn-indicator">
+      <div class="turn-dot red" id="turn-dot"></div>
+      <span id="turn-text">SIRA KIRMIZI OYUNCUDA</span>
+    </div>
+    <div class="input-row">
+      <input class="player-input" id="player-input" placeholder="Futbolcu adı yaz..." maxlength="30"/>
+      <button class="add-btn" onclick="openSlotPicker()">EKLE +</button>
+    </div>
+  </div>
+</div>
+
+<!-- SLOT MODAL -->
+<div class="modal-overlay" id="slot-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Mevki Seç</div>
+    <div class="modal-sub">Oyuncuyu hangi mevkiye yerleştirmek istiyorsun?</div>
+    <div class="slot-grid" id="slot-grid"></div>
+    <button class="modal-cancel" onclick="closeSlotPicker()">İPTAL</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚙️ AYARLAR</div>
+    <div class="modal-sub">Ses ve oyun tercihlerini düzenle</div>
+
+    <!-- MÜZİK -->
+    <div class="settings-section">
+      <div class="settings-section-title">🎵 MÜZİK</div>
+      <div class="track-row">
+        <button class="track-nav-btn" onclick="AE.prevTrack()">◀</button>
+        <div class="track-name-display" id="settings-track-name">—</div>
+        <button class="track-nav-btn" onclick="AE.nextTrack()">▶</button>
+      </div>
+      <div class="vol-row">
+        <span class="vol-icon">🔈</span>
+        <input class="vol-slider" type="range" id="music-vol" min="0" max="100" value="50"
+          oninput="AE.setMusicVol(this.value/100); document.getElementById('music-vol-val').textContent=this.value">
+        <span class="vol-icon">🔊</span>
+        <span class="vol-value" id="music-vol-val">50</span>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <!-- SES EFEKTLERİ -->
+    <div class="settings-section">
+      <div class="settings-section-title">🔊 SES EFEKTLERİ</div>
+      <div class="vol-row">
+        <span class="vol-icon">🔈</span>
+        <input class="vol-slider" type="range" id="sfx-vol" min="0" max="100" value="70"
+          oninput="AE.setSfxVol(this.value/100); document.getElementById('sfx-vol-val').textContent=this.value">
+        <span class="vol-icon">🔊</span>
+        <span class="vol-value" id="sfx-vol-val">70</span>
+      </div>
+    </div>
+
+    <div class="settings-divider"></div>
+
+    <!-- NASIL OYNANIR -->
+    <div class="settings-section">
+      <div class="settings-section-title">📖 NASIL OYNANIR?</div>
+      <div class="howto-steps">
+        <div class="howto-step">
+          <div class="howto-num">1</div>
+          <div class="howto-text"><b>Mod Seç:</b> 11vs11 (klasik) veya 7vs7 (hızlı) modlarından birini seç.</div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">2</div>
+          <div class="howto-text"><b>Sırayla Ekle:</b> Her tur bir kriter belirlenir. Kırmızı ve mavi oyuncular sırayla o kritere uyan futbolcuyu yazar.</div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">3</div>
+          <div class="howto-text"><b>Telefonu Ver:</b> Her tur arasında handoff ekranı çıkar. Telefonu doğru oyuncuya ver ki kriteri yalnız görsün!</div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">4</div>
+          <div class="howto-text"><b>Kıyasla & Oyla:</b> Tüm kadro dolduktan sonra mevki mevki karşılaştırma yapılır. Herkes oylama yapar.</div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">5</div>
+          <div class="howto-text"><b>Kazan:</b> <b>11vs11'de</b> 6+ oy, <b>7vs7'de</b> 4+ oy alan takım kazanır!</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="modal-cancel" onclick="closeSettings()">KAPAT</button>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div id="screen-compare" class="screen">
+  <div class="compare-header">
+    <div class="compare-header-top">
+      <div class="compare-title">KIYASLAMA VE KARAR</div>
+      <div class="score-badge" id="compare-score">0 - 0</div>
+    </div>
+    <div class="compare-teams-row">
+      <div>
+        <div class="compare-team-name" style="color:var(--red)">KIRMIZI</div>
+        <div class="compare-team-score red" id="score-red">0</div>
+      </div>
+      <div class="compare-bar-wrap">
+        <div class="compare-bar">
+          <div class="compare-bar-fill-red" id="bar-red" style="width:0%"></div>
+          <div class="compare-bar-fill-blue" id="bar-blue" style="width:0%"></div>
+        </div>
+        <div class="voted-count" id="voted-count">0 / 11 OYLANDI</div>
+      </div>
+      <div style="text-align:right">
+        <div class="compare-team-name" style="color:var(--blue)">MAVİ</div>
+        <div class="compare-team-score blue" id="score-blue">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="compare-list" id="compare-list"></div>
+  <div class="compare-bottom">
+    <button class="announce-btn" id="announce-btn" onclick="showResult()" disabled>KAZANANI İLAN ET 🏆</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-bg"></div>
+  <div class="result-content" id="result-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================
+//  AUDIO ENGINE
+// =============================================
+const AE = (() => {
+  let ctx = null;
+  let musicGain = null;
+  let sfxGain = null;
+  let compressor = null;
+  let loopTimer = null;
+  let trackIdx = 0;
+  let activeOscs = [];
+  let musicVolLevel = 0.50;
+  let sfxVolLevel  = 0.70;
+
+  // 4 ambient tracks — each defined by a scale (Hz) + pattern + tempo
+  const TRACKS = [
+    {
+      name: '🌙 Huzur',
+      bpm: 66,
+      wave: 'sine',
+      scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], // C D E G A C5
+      pat:  [0,2,4,2,3,5,3,4,2,0,3,4,5,3,2,4]
+    },
+    {
+      name: '🌅 Şafak',
+      bpm: 56,
+      wave: 'triangle',
+      scale: [196.00, 220.00, 246.94, 293.66, 329.63, 392.00], // G A B D E G5
+      pat:  [0,3,5,2,4,1,3,5,4,2,0,3,5,1,4,2]
+    },
+    {
+      name: '⚡ Olimp',
+      bpm: 76,
+      wave: 'sine',
+      scale: [164.81, 196.00, 220.00, 261.63, 293.66, 349.23], // E G A C D F
+      pat:  [0,2,4,5,3,1,0,4,2,5,1,3,5,2,4,0]
+    },
+    {
+      name: '🏆 Zafer',
+      bpm: 62,
+      wave: 'triangle',
+      scale: [174.61, 196.00, 220.00, 261.63, 311.13, 349.23], // F G A C Eb F5
+      pat:  [0,1,3,5,4,2,1,3,5,2,4,0,3,5,2,4]
+    }
+  ];
+
+  function init() {
+    if (ctx) return true;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -18;
+      compressor.knee.value = 24;
+      compressor.ratio.value = 8;
+      compressor.attack.value = 0.005;
+      compressor.release.value = 0.2;
+      compressor.connect(ctx.destination);
+
+      musicGain = ctx.createGain();
+      musicGain.gain.value = musicVolLevel * 0.55;
+      musicGain.connect(compressor);
+
+      sfxGain = ctx.createGain();
+      sfxGain.gain.value = sfxVolLevel * 0.8;
+      sfxGain.connect(ctx.destination);
+
+      return true;
+    } catch(e) { return false; }
+  }
+
+  function resume() {
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+
+  function scheduleNote(freq, startT, dur, vol, wave) {
+    const osc = ctx.createOscillator();
+    const g   = ctx.createGain();
+    const atk = Math.min(0.12, dur * 0.25);
+    const rel = Math.min(0.35, dur * 0.45);
+
+    osc.type = wave;
+    osc.frequency.value = freq;
+
+    g.gain.setValueAtTime(0, startT);
+    g.gain.linearRampToValueAtTime(vol, startT + atk);
+    g.gain.setValueAtTime(vol, startT + dur - rel);
+    g.gain.linearRampToValueAtTime(0, startT + dur);
+
+    osc.connect(g);
+    g.connect(musicGain);
+    osc.start(startT);
+    osc.stop(startT + dur + 0.01);
+
+    activeOscs.push(osc);
+    osc.onended = () => {
+      const i = activeOscs.indexOf(osc);
+      if (i > -1) activeOscs.splice(i, 1);
+    };
+  }
+
+  function scheduleLoop() {
+    const tr  = TRACKS[trackIdx];
+    const now = ctx.currentTime;
+    const beat = 60 / tr.bpm;
+    const noteLen = beat * 0.82;
+
+    tr.pat.forEach((ni, i) => {
+      const freq  = tr.scale[ni];
+      const tStart = now + i * beat;
+      scheduleNote(freq, tStart, noteLen, 0.22, tr.wave);
+      // sub-octave for warmth
+      scheduleNote(freq * 0.5, tStart, noteLen * 1.6, 0.08, 'sine');
+    });
+
+    const loopMs = (tr.pat.length * beat - 0.15) * 1000;
+    loopTimer = setTimeout(scheduleLoop, loopMs);
+    updateBarName();
+  }
+
+  function updateBarName() {
+    const el1 = document.getElementById('music-bar-name');
+    const el2 = document.getElementById('settings-track-name');
+    if (el1) el1.textContent = TRACKS[trackIdx].name;
+    if (el2) el2.textContent = TRACKS[trackIdx].name;
+  }
+
+  function stopAll() {
+    clearTimeout(loopTimer);
+    loopTimer = null;
+    activeOscs.forEach(o => { try { o.stop(); } catch(e){} });
+    activeOscs = [];
+  }
+
+  return {
+    start() {
+      if (!init()) return;
+      resume();
+      stopAll();
+      scheduleLoop();
+    },
+    stop() {
+      stopAll();
+    },
+    nextTrack() {
+      trackIdx = (trackIdx + 1) % TRACKS.length;
+      if (!ctx) return;
+      resume();
+      stopAll();
+      scheduleLoop();
+    },
+    prevTrack() {
+      trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length;
+      if (!ctx) return;
+      resume();
+      stopAll();
+      scheduleLoop();
+    },
+    setMusicVol(v) {
+      musicVolLevel = v;
+      if (musicGain) musicGain.gain.value = v * 0.55;
+    },
+    setSfxVol(v) {
+      sfxVolLevel = v;
+      if (sfxGain) sfxGain.gain.value = v * 0.8;
+    },
+    // SFX: pleasant 2-tone "ping" on player add
+    sfxAdd() {
+      if (!init()) return;
+      resume();
+      const now = ctx.currentTime;
+      const pairs = [[523.25, 0], [659.25, 0.10], [783.99, 0.19]];
+      pairs.forEach(([freq, delay]) => {
+        const osc = ctx.createOscillator();
+        const g   = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = now + delay;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(sfxVolLevel * 0.5, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.30);
+      });
+    },
+    getTrackName() { return TRACKS[trackIdx].name; }
+  };
+})();
+
+// =============================================
+//  GAME DATA
+// =============================================
+const CRITERIA = [
+  "Galatasaray forması giymiş","Fenerbahçe forması giymiş","Beşiktaş forması giymiş",
+  "30 Milyon Bonservis altı değere sahip","Real Madrid'de oynamış","Barcelona'da oynamış",
+  "Manchester United forması giymiş","Fatih Terim ile Çalışmış","Efsane Milan kadrolarında bulunmuş",
+  "Juventus forması giymiş","Kariyerinde Dünya Kupası kazanmış","Şampiyonlar Ligi kupası kaldırmış",
+  "Gol kralı olmuş (Herhangi bir lig veya turnuvada)","Ballon d'Or ödülü kazanmış",
+  "Piyasa değeri 50M Euro üzerinde çıkmış/olan","Türkiye A Milli Takım forması giymiş",
+  "Beyaz Renkli bir klüpte oynamış","Arjantinli","Fransız","Portekizli","İspanyol","İngiliz","Alman",
+  "Afrikalı bir milli takımda oynayan","30 yaşın üzerinde olan","21 yaş ve altında olan (Genç yetenek)",
+  "Uzun saçlı (Kariyerinde uzun saçlı bilinen)","Kel veya tamamen kazınmış saçlı",
+  "Bayern Münih forması giymiş","Kariyerinde takım kaptanlığı yapmış",
+  "Hem Galatasaray hem Fenerbahçe forması giymiş","Hem Real Madrid hem Barcelona forması giymiş",
+  "Premier Lig'de (İngiltere) oynamış","Serie A'da (İtalya) oynamış","La Liga'da (İspanya) oynamış",
+  "Süper Lig'de aktif oynayan yabancı oyuncu","Futbolu bırakmış",
+  "Suudi Arabistan veya MLS'te devam eden","Boyu 1.90'dan uzun olan",
+  "Ziraat Türkiye Kupasında oynamış","Sırtında 10 numara taşımış/taşıyan",
+  "Sırtında 7 numara taşımış/taşıyan","Sırtında 9 numara taşımış/taşıyan",
+  "Frikik golleriyle ünlenmiş","Süper Lig'de şampiyonluk yaşamış","Brezilyalı",
+  "Dünya Kupası'nda gol atmış","Teknik direktörlük de yapmış eski futbolcu",
+  "Kırmızı Renkli bir klüpte oynamış","🎲 BONUS: İstediğin kişiyi yazabilirsin!"
+];
+
+const MODE_CONFIG = {
+  11: {
+    teamSize: 11, totalPlayers: 22, winScore: 6, bonusIdx: 49,
+    slotDefs: [
+      {pos:"ST",id:"st1"},{pos:"ST",id:"st2"},
+      {pos:"LM",id:"lm"},{pos:"CM",id:"cm1"},{pos:"CM",id:"cm2"},{pos:"RM",id:"rm"},
+      {pos:"LB",id:"lb"},{pos:"CB",id:"cb1"},{pos:"CB",id:"cb2"},{pos:"RB",id:"rb"},
+      {pos:"GK",id:"gk"}
+    ],
+    rows: [["st1","st2"],["lm","cm1","cm2","rm"],["lb","cb1","cb2","rb"],["gk"]]
+  },
+  7: {
+    teamSize: 7, totalPlayers: 14, winScore: 4, bonusIdx: 49,
+    slotDefs: [
+      {pos:"ST",id:"st1"},{pos:"ST",id:"st2"},
+      {pos:"CM",id:"cm1"},{pos:"CM",id:"cm2"},
+      {pos:"CB",id:"cb1"},{pos:"CB",id:"cb2"},
+      {pos:"GK",id:"gk"}
+    ],
+    rows: [["st1","st2"],["cm1","cm2"],["cb1","cb2"],["gk"]]
+  }
+};
+
+// =============================================
+//  GAME STATE
+// =============================================
+let G = {};
+
+function freshState(mode) {
+  return { mode, currentTurn:'red', redSlots:{}, blueSlots:{},
+           usedCriteria:[], pendingCriterion:null, pendingCriterionIdx:null,
+           votes:{}, comparePairs:[] };
+}
+
+function getCfg() { return MODE_CONFIG[G.mode || 11]; }
+
+// =============================================
+//  UTILS
+// =============================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg, dur=2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), dur);
+}
+function pickCriterion() {
+  let avail = CRITERIA.map((_,i)=>i).filter(i=>!G.usedCriteria.includes(i));
+  if (!avail.length) { G.usedCriteria=[]; avail=CRITERIA.map((_,i)=>i); }
+  const idx = avail[Math.floor(Math.random()*avail.length)];
+  G.usedCriteria.push(idx);
+  G.pendingCriterionIdx = idx;
+  G.pendingCriterion = CRITERIA[idx];
+}
+function totalFilled() {
+  return Object.keys(G.redSlots).length + Object.keys(G.blueSlots).length;
+}
+
+// =============================================
+//  NAVIGATION
+// =============================================
+function goHome() {
+  AE.stop();
+  G = {};
+  closeSettings();
+  showScreen('screen-home');
+}
+
+function goToModeSelect() {
+  showScreen('screen-mode');
+}
+
+function selectMode(mode) {
+  G = freshState(mode);
+  pickCriterion();
+  AE.start(); // start music on first user interaction
+  showHandoff('red');
+}
+
+// =============================================
+//  SETTINGS
+// =============================================
+function openSettings() {
+  document.getElementById('settings-track-name').textContent = AE.getTrackName();
+  document.getElementById('settings-modal').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+
+// =============================================
+//  HANDOFF
+// =============================================
+function showHandoff(team) {
+  G.currentTurn = team;
+  const isRed = team === 'red';
+  const cfg = getCfg();
+  const tf = totalFilled();
+  document.getElementById('handoff-icon').textContent = isRed ? '🔴' : '🔵';
+  document.getElementById('handoff-team').textContent = isRed ? 'KIRMIZI TAKIM' : 'MAVİ TAKIM';
+  document.getElementById('handoff-team').className = 'handoff-team ' + team;
+  document.getElementById('handoff-sub').textContent = isRed
+    ? 'Telefonu kırmızı oyuncuya ver.\nKriteri gör ve kadronuza ekle!'
+    : 'Telefonu mavi oyuncuya ver.\nKriteri gör ve kadronuza ekle!';
+  document.getElementById('handoff-sub').style.whiteSpace = 'pre-line';
+  const isBonus = G.pendingCriterionIdx === cfg.bonusIdx;
+  document.getElementById('handoff-crit-text').innerHTML =
+    G.pendingCriterion + (isBonus ? ' <span class="bonus-badge">BONUS</span>' : '');
+  document.getElementById('handoff-progress').textContent = tf + ' / ' + cfg.totalPlayers + ' OYUNCU EKLENDİ';
+  showScreen('screen-handoff');
+}
+
+function proceedFromHandoff() {
+  renderFormation();
+  updateBuilderUI();
+  document.getElementById('player-input').value = '';
+  showScreen('screen-builder');
+  setTimeout(() => document.getElementById('player-input').focus(), 300);
+}
+
+// =============================================
+//  BUILDER
+// =============================================
+function renderFormation() {
+  const cfg = getCfg();
+  const grid = document.getElementById('formation-grid');
+  grid.innerHTML = '';
+  cfg.rows.forEach(rowIds => {
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'formation-row';
+    rowIds.forEach(id => {
+      const def = cfg.slotDefs.find(s=>s.id===id);
+      const rf = G.redSlots[id], bf = G.blueSlots[id];
+      const div = document.createElement('div');
+      if (rf && bf) {
+        div.className = 'pos-slot';
+        div.style.cssText = 'border-color:#555;background:linear-gradient(135deg,rgba(230,48,48,.25) 50%,rgba(58,123,213,.25) 50%);padding:2px';
+        div.innerHTML = `<div class="pos-label">${def.pos}</div>
+          <div style="display:flex;gap:2px;width:100%;justify-content:center">
+            <div style="font-size:7px;color:#ff6b6b;font-family:'Barlow Condensed';font-weight:700;text-align:center;max-width:26px;line-height:1.2;word-break:break-word">${rf.player}</div>
+            <div style="font-size:7px;color:#6ba3ff;font-family:'Barlow Condensed';font-weight:700;text-align:center;max-width:26px;line-height:1.2;word-break:break-word">${bf.player}</div>
+          </div>`;
+      } else if (rf) {
+        div.className = 'pos-slot filled-red';
+        div.innerHTML = `<div class="pos-team-dot red"></div><div class="pos-label">${def.pos}</div><div class="pos-player">${rf.player}</div>`;
+      } else if (bf) {
+        div.className = 'pos-slot filled-blue';
+        div.innerHTML = `<div class="pos-team-dot blue"></div><div class="pos-label">${def.pos}</div><div class="pos-player">${bf.player}</div>`;
+      } else {
+        div.className = 'pos-slot';
+        div.innerHTML = `<div class="pos-label">${def.pos}</div>`;
+      }
+      rowDiv.appendChild(div);
+    });
+    grid.appendChild(rowDiv);
+  });
+}
+
+function updateBuilderUI() {
+  const isRed = G.currentTurn === 'red';
+  const cfg = getCfg();
+  const tf = totalFilled();
+  const chip = document.getElementById('mode-chip');
+  chip.textContent = cfg.teamSize + ' VS ' + cfg.teamSize;
+  chip.className = 'mode-chip ' + (cfg.teamSize === 7 ? 'chip-7' : 'chip-11');
+  document.getElementById('turn-dot').className = 'turn-dot ' + G.currentTurn;
+  document.getElementById('turn-text').textContent = isRed ? 'SIRA KIRMIZI OYUNCUDA' : 'SIRA MAVİ OYUNCUDA';
+  document.getElementById('badge-red').className = 'team-badge red' + (isRed ? ' active-team' : '');
+  document.getElementById('badge-blue').className = 'team-badge blue' + (!isRed ? ' active-team' : '');
+  document.getElementById('count-red').textContent = Object.keys(G.redSlots).length + ' / ' + cfg.teamSize;
+  document.getElementById('count-blue').textContent = Object.keys(G.blueSlots).length + ' / ' + cfg.teamSize;
+  document.getElementById('progress-fill').style.width = (tf / cfg.totalPlayers * 100) + '%';
+  document.getElementById('progress-label').textContent = tf + ' / ' + cfg.totalPlayers;
+  const isBonus = G.pendingCriterionIdx === cfg.bonusIdx;
+  document.getElementById('criterion-display').innerHTML =
+    G.pendingCriterion + (isBonus ? '<span class="bonus-badge">BONUS</span>' : '');
+}
+
+// =============================================
+//  SLOT PICKER
+// =============================================
+function openSlotPicker() {
+  const name = document.getElementById('player-input').value.trim();
+  if (!name) { showToast('Önce futbolcu adı yaz!'); return; }
+  const cfg = getCfg();
+  const mySlots = G.currentTurn === 'red' ? G.redSlots : G.blueSlots;
+  const grid = document.getElementById('slot-grid');
+  grid.innerHTML = '';
+  cfg.slotDefs.forEach(def => {
+    const filled = mySlots[def.id];
+    const div = document.createElement('div');
+    div.className = 'slot-option' + (filled ? ' taken' : '');
+    div.innerHTML = `<div class="slot-pos">${def.pos}</div>
+      <div><div class="slot-name">${filled ? filled.player : 'Boş mevki'}</div>
+      <div class="slot-sub">${filled ? '✓ Dolu' : '— Müsait'}</div></div>`;
+    if (!filled) div.onclick = () => placePlayer(def.id);
+    grid.appendChild(div);
+  });
+  document.getElementById('modal-title').textContent = '"' + name + '" → Mevki seç';
+  document.getElementById('slot-modal').classList.add('open');
+}
+
+function closeSlotPicker() {
+  document.getElementById('slot-modal').classList.remove('open');
+}
+
+function placePlayer(slotId) {
+  const name = document.getElementById('player-input').value.trim();
+  const cfg = getCfg();
+  const mySlots = G.currentTurn === 'red' ? G.redSlots : G.blueSlots;
+  mySlots[slotId] = { player: name, criterion: G.pendingCriterion };
+  closeSlotPicker();
+  document.getElementById('player-input').value = '';
+
+  AE.sfxAdd(); // 🔊 ses efekti
+
+  const tf = totalFilled();
+  showToast(name + ' eklendi! (' + tf + '/' + cfg.totalPlayers + ')');
+
+  const redDone  = Object.keys(G.redSlots).length === cfg.teamSize;
+  const blueDone = Object.keys(G.blueSlots).length === cfg.teamSize;
+
+  if (redDone && blueDone) {
+    renderFormation();
+    setTimeout(() => { buildComparePairs(); buildCompareScreen(); showScreen('screen-compare'); }, 600);
+    return;
+  }
+
+  const nextTurn = G.currentTurn === 'red' ? 'blue' : 'red';
+  const nextSlots = nextTurn === 'red' ? G.redSlots : G.blueSlots;
+  if (Object.keys(nextSlots).length === cfg.teamSize) {
+    pickCriterion(); renderFormation(); updateBuilderUI();
+    document.getElementById('player-input').value = '';
+    return;
+  }
+
+  pickCriterion();
+  renderFormation();
+  setTimeout(() => showHandoff(nextTurn), 300);
+}
+
+// =============================================
+//  COMPARE
+// =============================================
+function buildComparePairs() {
+  const cfg = getCfg();
+  G.comparePairs = cfg.slotDefs.map(def => ({
+    pos: def.pos, id: def.id,
+    red: G.redSlots[def.id], blue: G.blueSlots[def.id]
+  })).filter(p => p.red && p.blue);
+}
+
+function buildCompareScreen() {
+  G.votes = {};
+  updateCompareScore();
+  const list = document.getElementById('compare-list');
+  list.innerHTML = '';
+  G.comparePairs.forEach((pair, i) => {
+    const row = document.createElement('div');
+    row.className = 'compare-row'; row.id = 'cmp-'+i;
+    row.innerHTML = `
+      <div class="compare-player">
+        <div class="cp-pos">${pair.pos}</div>
+        <div class="cp-name">${pair.red.player}</div>
+        <div class="cp-crit">${pair.red.criterion}</div>
+      </div>
+      <div class="vote-controls">
+        <button class="vote-btn" id="vbr-${i}" onclick="vote(${i},'red')">◀</button>
+        <button class="vote-btn" id="vbb-${i}" onclick="vote(${i},'blue')">▶</button>
+      </div>
+      <div class="compare-player right">
+        <div class="cp-pos">${pair.pos}</div>
+        <div class="cp-name">${pair.blue.player}</div>
+        <div class="cp-crit">${pair.blue.criterion}</div>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+function vote(idx, team) {
+  AE.sfxAdd();
+  G.votes[idx] = team;
+  document.getElementById('vbr-'+idx).className = 'vote-btn' + (team==='red'?' cr':'');
+  document.getElementById('vbb-'+idx).className = 'vote-btn' + (team==='blue'?' cb':'');
+  document.getElementById('cmp-'+idx).className = 'compare-row voted-'+team;
+  updateCompareScore();
+}
+
+function updateCompareScore() {
+  const cfg = getCfg();
+  const vals = Object.values(G.votes);
+  const r = vals.filter(v=>v==='red').length;
+  const b = vals.filter(v=>v==='blue').length;
+  const total = G.comparePairs.length || cfg.teamSize;
+  document.getElementById('score-red').textContent = r;
+  document.getElementById('score-blue').textContent = b;
+  document.getElementById('compare-score').textContent = r + ' - ' + b;
+  document.getElementById('bar-red').style.width = (r/total*100)+'%';
+  document.getElementById('bar-blue').style.width = (b/total*100)+'%';
+  document.getElementById('voted-count').textContent = vals.length + ' / ' + total + ' OYLANDI';
+  document.getElementById('announce-btn').disabled = vals.length < total;
+}
+
+// =============================================
+//  RESULT
+// =============================================
+function showResult() {
+  const cfg = getCfg();
+  const vals = Object.values(G.votes);
+  const r = vals.filter(v=>v==='red').length;
+  const b = vals.filter(v=>v==='blue').length;
+  let html = '';
+  if (r > b) {
+    html += `<div class="result-trophy">🏆</div><div class="result-label">KAZANAN</div><div class="result-winner red">KIRMIZI TAKIM</div>`;
+  } else if (b > r) {
+    html += `<div class="result-trophy">🏆</div><div class="result-label">KAZANAN</div><div class="result-winner blue">MAVİ TAKIM</div>`;
+  } else {
+    html += `<div class="result-trophy">🤝</div><div class="draw-msg">BERABERE!</div>`;
+  }
+  html += `<div class="result-score">${r} - ${b}</div>`;
+  html += `<div class="result-detail"><div class="result-detail-title">MEVKİ MEVKİ SONUÇLAR</div>`;
+  G.comparePairs.forEach((pair, i) => {
+    const v = G.votes[i];
+    html += `<div class="result-pos-row">
+      <span class="r-pos">${pair.pos}</span>
+      <span class="r-name${v==='red'?' win':''}">${pair.red.player}</span>
+      <span class="r-icon">${v==='red'?'🔴':v==='blue'?'🔵':'—'}</span>
+      <span class="r-name${v==='blue'?' win':''}" style="text-align:right">${pair.blue.player}</span>
+    </div>`;
+  });
+  html += `</div>
+  <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;color:var(--muted);text-align:center;margin-bottom:16px">
+    ${cfg.teamSize} VS ${cfg.teamSize} MODU • Kazanmak için ${cfg.winScore}+ oy gerekir
+  </div>
+  <button class="play-again-btn" onclick="goToModeSelect()">YENİDEN OYNA 🔄</button>
+  <button class="home-btn" onclick="goHome()">🏠 ANA SAYFAYA DÖN</button>`;
+  document.getElementById('result-content').innerHTML = html;
+  showScreen('screen-result');
+}
+
+// =============================================
+//  EVENTS
+// =============================================
+document.getElementById('player-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') openSlotPicker();
+});
+document.getElementById('slot-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSlotPicker();
+});
+document.getElementById('settings-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSettings();
+});
+</script>
+</body>
+</html>
